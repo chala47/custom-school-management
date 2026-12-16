@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ethionyx_student_registration_form" model="ir.ui.view">
+        <field name="name">ethionyx.student.registration.form</field>
+        <field name="model">ethionyx.school.student.registration</field>
+        <field name="arch" type="xml">
+            <form string="Register Student">
+                <sheet>
+                    <field name="name" invisible="1"/>
+                    <group>
+                        <group string="Student Details">
+                            <field name="first_name"/>
+                            <field name="middle_name"/>
+                            <field name="last_name"/>
+                            <field name="gender"/>
+                            <field name="birth_date"/>
+                            <field name="gr_no"/>
+                        </group>
+                        <group string="Contact Details">
+                            <field name="email"/>
+                            <field name="phone"/>
+                        </group>
+                    </group>
+                    <group string="Portal Account">
+                        <field name="create_portal_account"/>
+                        <field name="login_username" invisible="not create_portal_account"
+                               required="create_portal_account"/>
+                        <field name="portal_password" widget="password"
+                               invisible="not create_portal_account"
+                               required="create_portal_account"/>
+                        <field name="portal_password_confirmation" widget="password"
+                               invisible="not create_portal_account"
+                               required="create_portal_account"/>
+                        <field name="portal_account_status" readonly="1"/>
+                        <field name="registered_student_id" invisible="1"/>
+                        <div class="text-muted" colspan="2">
+                            The portal account is created when you register the student. The password is not retained in the registration form.
+                        </div>
+                    </group>
+                    <group string="Initial Academic Enrollment">
+                        <field name="course_id"/>
+                        <field name="batch_id" domain="[('course_id', '=', course_id)]"/>
+                        <field name="academic_years_id"/>
+                        <field name="academic_term_id"/>
+                        <field name="roll_number"/>
+                        <field name="allowed_subject_ids" invisible="1"/>
+                        <field name="subject_ids" widget="many2many_tags"
+                               domain="[('id', 'in', allowed_subject_ids)]"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_register_student" type="object"
+                            string="Register Student" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ethionyx_student_registration" model="ir.actions.act_window">
+        <field name="name">Register Student</field>
+        <field name="res_model">ethionyx.school.student.registration</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="view_ethionyx_student_enrollment_list" model="ir.ui.view">
+        <field name="name">ethionyx.student.enrollment.list</field>
+        <field name="model">op.student.course</field>
+        <field name="arch" type="xml">
+            <list string="Student Enrollments">
+                <field name="student_id"/>
+                <field name="course_id"/>
+                <field name="batch_id"/>
+                <field name="academic_years_id"/>
+                <field name="roll_number"/>
+                <field name="subject_ids" widget="many2many_tags"/>
+                <field name="state"/>
+                <field name="ethionyx_managed" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ethionyx_student_enrollment_form" model="ir.ui.view">
+        <field name="name">ethionyx.student.enrollment.form</field>
+        <field name="model">op.student.course</field>
+        <field name="arch" type="xml">
+            <form string="Student Enrollment">
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="ethionyx_managed" invisible="1"/>
+                    <field name="allowed_subject_ids" invisible="1"/>
+                    <group>
+                        <group string="Student">
+                            <field name="student_id" required="ethionyx_managed"
+                                   options="{'no_create': True}"/>
+                            <field name="roll_number"/>
+                        </group>
+                        <group string="Academic Placement">
+                            <field name="course_id" required="ethionyx_managed"/>
+                            <field name="batch_id" required="ethionyx_managed"
+                                   domain="[('course_id', '=', course_id)]"/>
+                            <field name="academic_years_id" required="ethionyx_managed"/>
+                            <field name="academic_term_id"/>
+                        </group>
+                    </group>
+                    <group string="Subjects">
+                        <field name="subject_ids" widget="many2many_tags"
+                               domain="[('id', 'in', allowed_subject_ids)]"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ethionyx_student_enrollments" model="ir.actions.act_window">
+        <field name="name">Student Enrollments</field>
+        <field name="res_model">op.student.course</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('ethionyx_managed', '=', True)]</field>
+        <field name="context">{'default_ethionyx_managed': True}</field>
+    </record>
+
+    <record id="action_ethionyx_student_enrollments_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_ethionyx_student_enrollment_list"/>
+        <field name="act_window_id" ref="action_ethionyx_student_enrollments"/>
+    </record>
+    <record id="action_ethionyx_student_enrollments_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_ethionyx_student_enrollment_form"/>
+        <field name="act_window_id" ref="action_ethionyx_student_enrollments"/>
+    </record>
+
+    <menuitem id="menu_ethionyx_student_registration" name="Register Student"
+              parent="menu_ethionyx_students"
+              action="action_ethionyx_student_registration" sequence="10"
+              groups="openeducat_core.group_op_back_office_admin"/>
+    <menuitem id="menu_ethionyx_student_enrollments" name="Student Enrollments"
+              parent="menu_ethionyx_students"
+              action="action_ethionyx_student_enrollments" sequence="20"
+              groups="openeducat_core.group_op_back_office_admin"/>
+</odoo>

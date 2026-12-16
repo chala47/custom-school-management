@@ -1,0 +1,38 @@
+{
+    "name": "K-12 School Academic Management",
+    "version": "19.0.1.0.30",
+    "category": "Education",
+    "summary": "K-12 academic, enrollment, teacher assignment, and attendance management",
+    "author": "School Management",
+    "license": "LGPL-3",
+    "depends": [
+        "openeducat_core",
+        "openeducat_attendance",
+        "openeducat_exam",
+        "openeducat_parent",
+        "openeducat_timetable"
+    ],
+    "data": [
+        "security/ir.model.access.csv",
+        "security/attendance_rules.xml",
+        "security/exam_rules.xml",
+        "security/student_portal_rules.xml",
+        "security/teacher_portal_rules.xml",
+        "security/timetable_portal_rules.xml",
+        "data/attendance_register_sequence.xml",
+        "data/internal_exam_session_sequence.xml",
+        "views/academic_views.xml",
+        "views/teacher_portal_views.xml",
+        "views/batch_views.xml",
+        "views/attendance_batch_views.xml",
+        "views/student_enrollment_views.xml",
+        "views/student_portal_account_views.xml",
+        "views/attendance_views.xml",
+        "views/exam_views.xml",
+        "views/exam_results_views.xml",
+        "views/portal_report_cards.xml",
+        "views/portal_student.xml",
+    ],
+    "installable": True,
+    "application": True
+}

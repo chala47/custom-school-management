@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ethionyx_exam_attendees_entry_list" model="ir.ui.view">
+        <field name="name">op.exam.attendees.marks.entry.list</field>
+        <field name="model">op.exam.attendees</field>
+        <field name="arch" type="xml">
+            <list string="Enter Marks for This Exam" editable="bottom" create="0" delete="0">
+                <header>
+                    <button name="action_save_exam_marks_draft" type="object" string="Save Draft" display="always"/>
+                    <button name="action_submit_exam_marks" type="object" string="Submit Marks" class="oe_highlight" display="always"/>
+                </header>
+                <field name="student_id" readonly="1"/>
+                <field name="ethionyx_admission_number" string="Admission Number" readonly="1" optional="show"/>
+                <field name="ethionyx_roll_number" string="Roll Number" readonly="1" optional="show"/>
+                <field name="status" string="Exam Attendance" readonly="1"/>
+                <field name="marks" string="Marks Obtained"/>
+                <field name="ethionyx_max_marks" string="Maximum Marks" readonly="1"/>
+                <field name="note" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ethionyx_exam_form_review" model="ir.ui.view">
+        <field name="name">op.exam.review.workflow.form</field>
+        <field name="model">op.exam</field>
+        <field name="inherit_id" ref="openeducat_exam.view_op_exam_form"/>
+        <field name="active" eval="False"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_ethionyx_approve_marks" type="object" string="Approve Marks" class="oe_highlight" invisible="not ethionyx_managed or ethionyx_mark_review_state != 'submitted'" groups="openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin"/>
+                <button name="action_open_ethionyx_mark_rejection" type="object" string="Reject Marks" invisible="not ethionyx_managed or ethionyx_mark_review_state != 'submitted'" groups="openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Marks Review" invisible="not ethionyx_managed">
+                    <field name="ethionyx_mark_review_state" readonly="1"/>
+                    <field name="ethionyx_marks_submitted_by"/>
+                    <field name="ethionyx_marks_submitted_at"/>
+                    <field name="ethionyx_marks_reviewed_by"/>
+                    <field name="ethionyx_marks_reviewed_at"/>
+                    <field name="ethionyx_mark_rejection_reason" invisible="not ethionyx_mark_rejection_reason"/>
+                </group>
+                <notebook>
+                    <page string="Submitted Student Marks" invisible="not ethionyx_managed">
+                        <field name="attendees_line" readonly="1">
+                            <list create="0" delete="0">
+                                <field name="student_id"/>
+                                <field name="ethionyx_admission_number" string="Admission Number" optional="show"/>
+                                <field name="ethionyx_roll_number" string="Roll Number" optional="show"/>
+                                <field name="marks"/>
+                                <field name="ethionyx_max_marks" string="Maximum Marks"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_ethionyx_exam_review_list" model="ir.ui.view">
+        <field name="name">op.exam.review.queue.list</field>
+        <field name="model">op.exam</field>
+        <field name="inherit_id" ref="openeducat_exam.view_op_exam_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='state']" position="after">
+                <field name="ethionyx_mark_review_state" string="Marks Review" optional="show"/>
+                <field name="ethionyx_marks_submitted_by" optional="show"/>
+                <field name="ethionyx_marks_submitted_at" optional="hide"/>
+                <field name="ethionyx_marks_reviewed_by" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_ethionyx_mark_rejection_form" model="ir.ui.view">
+        <field name="name">school.exam.mark.rejection.form</field>
+        <field name="model">ethionyx.school.exam.mark.rejection</field>
+        <field name="arch" type="xml">
+            <form string="Reject Submitted Marks">
+                <group>
+                    <field name="exam_id"/>
+                    <field name="reason" placeholder="Explain what needs to be corrected..."/>
+                </group>
+                <footer>
+                    <button name="action_reject" type="object" string="Reject Marks" class="oe_highlight"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ethionyx_term_result_generation_form" model="ir.ui.view">
+        <field name="name">school.term.result.generation.form</field>
+        <field name="model">ethionyx.school.term.result.generation</field>
+        <field name="arch" type="xml">
+            <form string="Generate or Refresh Term Results">
+                <div class="alert alert-info" role="alert">
+                    Choose a term and section to calculate subject results from completed exams with approved marks.
+                    Leave Subject blank to generate results for every subject with an active assessment plan.
+                    The preview checks readiness before results are created.
+                </div>
+                <group>
+                    <field name="academic_year_id" string="Academic Year"/>
+                    <field name="academic_term_id" string="Term" domain="[('academic_year_id', '=', academic_year_id)]"/>
+                    <field name="course_id" string="Grade"/>
+                    <field name="batch_id" string="Section" domain="[('course_id', '=', course_id)]"/>
+                    <field name="allowed_subject_ids" invisible="1"/>
+                    <field name="subject_id" string="Subject (Optional)" domain="[('id', 'in', allowed_subject_ids)]" help="Leave blank to generate all eligible subjects in this section."/>
+                </group>
+                <group string="Readiness Check"><field name="preview" nolabel="1" readonly="1"/></group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate / Refresh Results" class="oe_highlight"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ethionyx_term_result_list" model="ir.ui.view">
+        <field name="name">school.term.result.list</field><field name="model">ethionyx.school.term.result</field>
+        <field name="arch" type="xml"><list string="Term Results"><header><button name="action_open_generate_wizard" type="object" string="Generate / Refresh" class="oe_highlight" display="always" groups="openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin"/></header><field name="academic_year_id" string="Academic Year"/><field name="academic_term_id" string="Term"/><field name="course_id" string="Grade"/><field name="batch_id" string="Section"/><field name="student_id" string="Student"/><field name="subject_id" string="Subject"/><field name="total_marks_obtained" string="Total Marks"/><field name="total_maximum_marks" string="Maximum"/><field name="weighted_percentage" string="Percentage"/><field name="letter_grade" string="Letter Grade"/><field name="is_pass" string="Pass / Fail"/><field name="revision" string="Revision" optional="hide"/><field name="state" string="Publication Status"/></list></field>
+    </record>
+    <record id="view_ethionyx_term_result_search" model="ir.ui.view">
+        <field name="name">school.term.result.search</field><field name="model">ethionyx.school.term.result</field>
+        <field name="arch" type="xml"><search string="Search Generated Results"><field name="student_id"/><field name="academic_year_id"/><field name="academic_term_id"/><field name="course_id"/><field name="batch_id"/><field name="subject_id"/><field name="state"/><group><filter string="Section" name="group_section" domain="[]" context="{'group_by': 'batch_id'}"/><filter string="Subject" name="group_subject" domain="[]" context="{'group_by': 'subject_id'}"/></group></search></field>
+    </record>
+    <record id="view_ethionyx_term_result_form" model="ir.ui.view">
+        <field name="name">school.term.result.form</field><field name="model">ethionyx.school.term.result</field>
+        <field name="arch" type="xml"><form string="Term Result"><header><button name="action_publish" type="object" string="Publish Result" class="oe_highlight" invisible="state != 'generated'" groups="openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin"/><field name="state" string="Publication Status" widget="statusbar" statusbar_visible="generated,published"/></header><sheet><div class="alert alert-info" role="alert">Calculated from approved exam marks and the active assessment plan. Refresh creates a saved revision; exam marks remain unchanged.</div><group string="Student and Term"><field name="student_id" readonly="1"/><field name="academic_year_id" string="Academic Year" readonly="1"/><field name="academic_term_id" string="Term" readonly="1"/><field name="course_id" string="Grade" readonly="1"/><field name="batch_id" string="Section" readonly="1"/><field name="subject_id" readonly="1"/></group><group string="Calculated Result"><field name="assessment_plan_id" string="Assessment Plan" readonly="1"/><field name="total_marks_obtained"/><field name="total_maximum_marks"/><field name="weighted_percentage" string="Final Percentage" readonly="1"/><field name="letter_grade" string="Letter Grade" readonly="1"/><field name="is_pass" string="Pass / Fail" readonly="1"/><field name="grade_point" string="Grade Points" readonly="1"/></group><separator string="Assessment Component Results"/><field name="component_result_ids" readonly="1"><list create="0" delete="0"><field name="component_id"/><field name="marks_obtained"/><field name="maximum_marks"/><field name="percentage"/><field name="weight_percent"/><field name="weighted_marks"/><field name="source_exam_ids" widget="many2many_tags"/></list></field><group string="Source Exams"><field name="source_exam_ids" widget="many2many_tags" readonly="1"/></group><group string="Generation and History"><field name="generated_by" readonly="1"/><field name="generated_at" readonly="1"/><field name="revision" readonly="1"/><field name="refreshed_by" readonly="1"/><field name="refreshed_at" readonly="1"/><field name="revision_history" readonly="1"/></group><group string="Teacher Comment"><field name="teacher_comment" nolabel="1"/></group></sheet><chatter/></form></field>
+    </record>
+
+    <record id="view_ethionyx_report_card_list" model="ir.ui.view">
+        <field name="name">school.term.report.card.list</field><field name="model">ethionyx.school.term.report.card</field>
+        <field name="arch" type="xml"><list><field name="student_id"/><field name="academic_year_id"/><field name="academic_term_id"/><field name="course_id"/><field name="batch_id"/><field name="term_average"/><field name="overall_is_pass" string="Overall Pass"/><field name="attendance_present"/><field name="attendance_absent"/><field name="attendance_late"/><field name="promotion_status"/><field name="state"/></list></field>
+    </record>
+    <record id="view_ethionyx_report_card_search" model="ir.ui.view">
+        <field name="name">school.term.report.card.search</field><field name="model">ethionyx.school.term.report.card</field>
+        <field name="arch" type="xml"><search><field name="student_id"/><field name="academic_year_id"/><field name="academic_term_id"/><field name="course_id"/><field name="batch_id"/><field name="state"/><group><filter string="Section" name="group_section" domain="[]" context="{'group_by': 'batch_id'}"/><filter string="Term" name="group_term" domain="[]" context="{'group_by': 'academic_term_id'}"/></group></search></field>
+    </record>
+    <record id="view_ethionyx_report_card_form" model="ir.ui.view">
+        <field name="name">school.term.report.card.form</field><field name="model">ethionyx.school.term.report.card</field>
+        <field name="arch" type="xml"><form string="Student Report Card"><header><button name="action_publish" type="object" string="Publish Report Card" class="oe_highlight" invisible="state != 'draft'" groups="openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin"/><field name="state" widget="statusbar" statusbar_visible="draft,published"/></header><sheet><div class="oe_title"><h1><field name="student_id" readonly="1"/></h1></div><group><group><field name="academic_year_id" readonly="1"/><field name="academic_term_id" readonly="1"/><field name="course_id" readonly="1"/><field name="batch_id" readonly="1"/></group><group><field name="term_average" readonly="1"/><field name="overall_is_pass" readonly="1"/><field name="attendance_present" readonly="1"/><field name="attendance_absent" readonly="1"/><field name="attendance_late" readonly="1"/><field name="promotion_status" readonly="1" groups="openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin"/><field name="teacher_comment" readonly="state == 'published'"/></group></group><separator string="Subject Results"/><field name="result_ids" readonly="1"><list><field name="subject_id"/><field name="total_marks_obtained"/><field name="total_maximum_marks"/><field name="weighted_percentage"/><field name="letter_grade"/><field name="is_pass"/><field name="grade_point"/><field name="state"/></list></field></sheet></form></field>
+    </record>
+
+    <record id="action_ethionyx_marks_entry" model="ir.actions.act_window"><field name="name">Mark Entry</field><field name="res_model">op.exam</field><field name="view_mode">list,form</field><field name="view_id" ref="ethionyx_school_academic.view_ethionyx_exam_list_unified"/><field name="search_view_id" ref="ethionyx_school_academic.view_ethionyx_exam_search_unified"/><field name="domain">[('ethionyx_managed', '=', True)]</field><field name="context">{'ethionyx_managed': True}</field><field name="target">current</field></record>
+    <record id="action_ethionyx_exam_results" model="ir.actions.act_window"><field name="name">Exam Results</field><field name="res_model">op.exam</field><field name="view_mode">list,form</field><field name="view_id" ref="view_ethionyx_exam_review_list"/><field name="domain">[('ethionyx_managed', '=', True), ('ethionyx_mark_review_state', '=', 'submitted')]</field><field name="context">{'search_default_group_by_exam_subject_id': 1}</field></record>
+    <record id="action_ethionyx_generate_term_results" model="ir.actions.act_window"><field name="name">Result Generation</field><field name="res_model">ethionyx.school.term.result.generation</field><field name="view_mode">form</field><field name="view_id" ref="view_ethionyx_term_result_generation_form"/><field name="target">new</field></record>
+    <record id="action_ethionyx_term_results" model="ir.actions.act_window"><field name="name">Term Results</field><field name="res_model">ethionyx.school.term.result</field><field name="view_mode">list,form</field><field name="view_id" ref="view_ethionyx_term_result_list"/><field name="search_view_id" ref="view_ethionyx_term_result_search"/></record>
+    <record id="action_ethionyx_term_report_cards" model="ir.actions.act_window"><field name="name">Report Cards</field><field name="res_model">ethionyx.school.term.report.card</field><field name="view_mode">list,form</field><field name="view_id" ref="view_ethionyx_report_card_list"/><field name="search_view_id" ref="view_ethionyx_report_card_search"/></record>
+
+    <record id="action_report_ethionyx_term_report_card" model="ir.actions.report">
+        <field name="name">Student Report Card</field>
+        <field name="model">ethionyx.school.term.report.card</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ethionyx_school_academic.report_term_report_card</field>
+        <field name="report_file">ethionyx_school_academic.report_term_report_card</field>
+        <field name="binding_model_id" ref="model_ethionyx_school_term_report_card"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_term_report_card">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="card">
+                <t t-set="doc" t-value="card"/>
+                <t t-set="o" t-value="card"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Student Report Card</h2>
+                        <table class="table table-sm">
+                            <tr><th>Student</th><td><span t-field="card.student_id"/></td><th>Admission Number</th><td><span t-field="card.student_id.gr_no"/></td></tr>
+                            <tr><th>Academic Year</th><td><span t-field="card.academic_year_id"/></td><th>Term</th><td><span t-field="card.academic_term_id"/></td></tr>
+                            <tr><th>Grade</th><td><span t-field="card.course_id"/></td><th>Section</th><td><span t-field="card.batch_id"/></td></tr>
+                        </table>
+                        <h3>Subject Results</h3>
+                        <table class="table table-sm">
+                            <thead><tr><th>Subject</th><th>Percentage</th><th>Grade</th><th>Result</th><th>Grade Point</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="card.result_ids" t-as="result">
+                                    <td><span t-field="result.subject_id"/></td>
+                                    <td><span t-field="result.weighted_percentage"/>%</td>
+                                    <td><span t-field="result.letter_grade"/></td>
+                                    <td><span t-if="result.is_pass">Pass</span><span t-else="">Fail</span></td>
+                                    <td><span t-field="result.grade_point"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p><strong>Term Average:</strong> <span t-field="card.term_average"/>%</p>
+                        <p><strong>Overall Result:</strong> <span t-if="card.overall_is_pass">Pass</span><span t-else="">Fail</span></p>
+                        <p><strong>Attendance:</strong> Present <span t-field="card.attendance_present"/>, Absent <span t-field="card.attendance_absent"/>, Late <span t-field="card.attendance_late"/></p>
+                        <p><strong>Promotion Status:</strong> <span t-field="card.promotion_status"/></p>
+                        <p><strong>Teacher Comments:</strong> <span t-field="card.teacher_comment"/></p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_view_ethionyx_marks_entry_form" model="ir.actions.act_window.view"><field name="sequence" eval="2"/><field name="view_mode">form</field><field name="view_id" ref="view_ethionyx_exam_form_unified"/><field name="act_window_id" ref="action_ethionyx_marks_entry"/></record>
+    <record id="action_view_ethionyx_marks_entry_list" model="ir.actions.act_window.view"><field name="sequence" eval="1"/><field name="view_mode">list</field><field name="view_id" ref="ethionyx_school_academic.view_ethionyx_exam_list_unified"/><field name="act_window_id" ref="action_ethionyx_marks_entry"/></record>
+    <menuitem id="menu_ethionyx_marks_entry" name="Mark Entry" parent="menu_ethionyx_examinations" action="action_ethionyx_marks_entry" sequence="20" groups="openeducat_exam.group_op_exam_user,openeducat_core.group_op_faculty,openeducat_core.group_op_back_office_admin"/>
+    <menuitem id="menu_ethionyx_results" name="Marks Review" parent="menu_ethionyx_examinations" action="action_ethionyx_exam_results" sequence="60" active="False"/>
+    <menuitem id="menu_ethionyx_result_generation" name="Generate Subject Results" parent="menu_ethionyx_examinations" action="action_ethionyx_generate_term_results" sequence="65" active="False"/>
+    <menuitem id="menu_ethionyx_generated_results" name="Term Results" parent="menu_ethionyx_results_root" action="action_ethionyx_term_results" sequence="10" groups="openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin"/>
+    <menuitem id="menu_ethionyx_report_cards" name="Report Cards" parent="menu_ethionyx_results_root" action="action_ethionyx_term_report_cards" sequence="20" groups="openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin,openeducat_core.group_op_faculty"/>
+</odoo>

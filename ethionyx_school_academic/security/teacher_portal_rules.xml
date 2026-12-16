@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Replace OpenEduCat's unrestricted faculty student rule with a rule
+         based on assigned classes. School administrators keep full access. -->
+    <record id="openeducat_core.view_students_rule" model="ir.rule">
+        <field name="domain_force">[] if user.has_group('openeducat_core.group_op_back_office_admin') or user.has_group('openeducat_exam.group_op_exam_admin') else [('ethionyx_teacher_portal_user_ids', 'in', [user.id])]</field>
+    </record>
+
+    <record id="teacher_portal_op_student_course_faculty_scope" model="ir.rule">
+        <field name="name">Teacher enrollment rows for assigned classes</field>
+        <field name="model_id" ref="openeducat_core.model_op_student_course"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_core.group_op_back_office_admin') or user.has_group('openeducat_exam.group_op_exam_admin') else [('ethionyx_teacher_portal_user_ids', 'in', [user.id])]</field>
+    </record>
+
+    <record id="teacher_portal_assignment_faculty_scope" model="ir.rule">
+        <field name="name">Teacher's own class assignments</field>
+        <field name="model_id" ref="model_ethionyx_school_teacher_assignment"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">[('faculty_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="teacher_portal_assignment_admin_scope" model="ir.rule">
+        <field name="name">Administrators manage all class assignments</field>
+        <field name="model_id" ref="model_ethionyx_school_teacher_assignment"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_back_office_admin')), (4, ref('openeducat_exam.group_op_exam_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Faculty may inspect records in their classes but cannot change them. -->
+    <record id="openeducat_core.access_op_student_faculty" model="ir.model.access">
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="openeducat_core.access_op_student_course_faculty" model="ir.model.access">
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

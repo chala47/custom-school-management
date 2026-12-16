@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- OpenEduCat's faculty rule uses res.partner.user_id, which in Odoo 19
+         is the salesperson, not the login linked to the contact. Use user_ids
+         so teachers can read their own faculty record when assigned as exam
+         responsible, while keeping faculty records private from other users. -->
+    <record id="openeducat_core.faculty_login_rule" model="ir.rule">
+        <field name="domain_force">['|', ('partner_id.user_ids', 'in', [user.id]), ('emp_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_ethionyx_exam_teacher_scope" model="ir.rule">
+        <field name="name">Managed exams for assigned teachers</field>
+        <field name="model_id" ref="openeducat_exam.model_op_exam"/>
+        <field name="groups" eval="[(4, ref('openeducat_exam.group_op_exam_user'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else ['|', ('ethionyx_managed', '=', False), '|', ('responsible_id.partner_id.user_ids', 'in', [user.id]), ('batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_exam_faculty_assignment_scope" model="ir.rule">
+        <field name="name">Managed exams for assigned faculty</field>
+        <field name="model_id" ref="openeducat_exam.model_op_exam"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else ['|', ('ethionyx_managed', '=', False), ('responsible_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_exam_session_teacher_scope" model="ir.rule">
+        <field name="name">Managed exam sessions for assigned teachers</field>
+        <field name="model_id" ref="openeducat_exam.model_op_exam_session"/>
+        <field name="groups" eval="[(4, ref('openeducat_exam.group_op_exam_user'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else ['|', ('ethionyx_managed', '=', False), '|', ('batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id]), ('exam_ids.responsible_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_exam_attendee_teacher_scope" model="ir.rule">
+        <field name="name">Managed exam marks for assigned teachers</field>
+        <field name="model_id" ref="openeducat_exam.model_op_exam_attendees"/>
+        <field name="groups" eval="[(4, ref('openeducat_exam.group_op_exam_user'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else ['|', ('exam_id.ethionyx_managed', '=', False), ('exam_id.responsible_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_result_teacher_scope" model="ir.rule">
+        <field name="name">Managed result lines for assigned teachers</field>
+        <field name="model_id" ref="openeducat_exam.model_op_result_line"/>
+        <field name="groups" eval="[(4, ref('openeducat_exam.group_op_exam_user'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else ['|', ('exam_id.ethionyx_managed', '=', False), '|', ('exam_id.responsible_id.partner_id.user_ids', 'in', [user.id]), ('exam_id.batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_term_result_admin_scope" model="ir.rule">
+        <field name="name">Term results for administrators</field>
+        <field name="model_id" ref="model_ethionyx_school_term_result"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_back_office_admin')), (4, ref('openeducat_exam.group_op_exam_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ethionyx_term_result_faculty_scope" model="ir.rule">
+        <field name="name">Term results for assigned teachers and section supervisors</field>
+        <field name="model_id" ref="model_ethionyx_school_term_result"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">['|', ('batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id]), ('source_exam_ids.responsible_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_term_result_component_faculty_scope" model="ir.rule">
+        <field name="name">Term result components for assigned teachers and supervisors</field>
+        <field name="model_id" ref="model_ethionyx_school_term_result_component"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">['|', ('result_id.batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id]), ('result_id.source_exam_ids.responsible_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_report_card_admin_scope" model="ir.rule">
+        <field name="name">Report cards for administrators</field>
+        <field name="model_id" ref="model_ethionyx_school_term_report_card"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_back_office_admin')), (4, ref('openeducat_exam.group_op_exam_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ethionyx_report_card_faculty_scope" model="ir.rule">
+        <field name="name">Report cards for assigned teachers</field>
+        <field name="model_id" ref="model_ethionyx_school_term_report_card"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">['|', ('batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id]), ('result_ids.source_exam_ids.responsible_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_term_result_portal_scope" model="ir.rule">
+        <field name="name">Published term results for students and parents</field>
+        <field name="model_id" ref="model_ethionyx_school_term_result"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('state', '=', 'published'), '|', ('student_id.user_id', '=', user.id), ('student_id.user_id', 'in', [] if user.partner_id.is_student else user.child_ids.ids)]</field>
+    </record>
+    <record id="rule_ethionyx_term_result_component_portal_scope" model="ir.rule">
+        <field name="name">Published term result components for students and parents</field>
+        <field name="model_id" ref="model_ethionyx_school_term_result_component"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('result_id.state', '=', 'published'), '|', ('result_id.student_id.user_id', '=', user.id), ('result_id.student_id.user_id', 'in', [] if user.partner_id.is_student else user.child_ids.ids)]</field>
+    </record>
+    <record id="rule_ethionyx_report_card_portal_scope" model="ir.rule">
+        <field name="name">Published report cards for students and parents</field>
+        <field name="model_id" ref="model_ethionyx_school_term_report_card"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('state', '=', 'published'), '|', ('student_id.user_id', '=', user.id), ('student_id.user_id', 'in', [] if user.partner_id.is_student else user.child_ids.ids)]</field>
+    </record>
+    <record id="rule_ethionyx_marksheet_teacher_scope" model="ir.rule">
+        <field name="name">Managed marksheets for assigned teachers</field>
+        <field name="model_id" ref="openeducat_exam.model_op_marksheet_line"/>
+        <field name="groups" eval="[(4, ref('openeducat_exam.group_op_exam_user'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else ['|', ('marksheet_reg_id.ethionyx_managed', '=', False), '|', ('marksheet_reg_id.exam_session_id.exam_ids.responsible_id.partner_id.user_ids', 'in', [user.id]), ('marksheet_reg_id.exam_session_id.batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_marksheet_register_teacher_scope" model="ir.rule">
+        <field name="name">Managed result registers for assigned teachers</field>
+        <field name="model_id" ref="openeducat_exam.model_op_marksheet_register"/>
+        <field name="groups" eval="[(4, ref('openeducat_exam.group_op_exam_user'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else ['|', ('ethionyx_managed', '=', False), '|', ('exam_session_id.batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id]), ('exam_session_id.exam_ids.responsible_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_exam_faculty_scope" model="ir.rule">
+        <field name="name">Managed exams for faculty assignments</field>
+        <field name="model_id" ref="openeducat_exam.model_op_exam"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else [('ethionyx_managed', '=', True), '|', ('responsible_id.partner_id.user_ids', 'in', [user.id]), ('batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_session_faculty_scope" model="ir.rule">
+        <field name="name">Managed exam sessions for faculty</field>
+        <field name="model_id" ref="openeducat_exam.model_op_exam_session"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else [('ethionyx_managed', '=', True), '|', ('batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id]), ('exam_ids.responsible_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_attendee_faculty_scope" model="ir.rule">
+        <field name="name">Managed marks for faculty</field>
+        <field name="model_id" ref="openeducat_exam.model_op_exam_attendees"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else [('exam_id.ethionyx_managed', '=', True), ('exam_id.responsible_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_result_line_faculty_scope" model="ir.rule">
+        <field name="name">Managed result lines for faculty</field>
+        <field name="model_id" ref="openeducat_exam.model_op_result_line"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else [('exam_id.ethionyx_managed', '=', True), '|', ('exam_id.responsible_id.partner_id.user_ids', 'in', [user.id]), ('exam_id.batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_marksheet_faculty_scope" model="ir.rule">
+        <field name="name">Managed marksheets for faculty</field>
+        <field name="model_id" ref="openeducat_exam.model_op_marksheet_line"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else [('marksheet_reg_id.ethionyx_managed', '=', True), '|', ('marksheet_reg_id.exam_session_id.batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id]), ('marksheet_reg_id.exam_session_id.exam_ids.responsible_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_ethionyx_register_faculty_scope" model="ir.rule">
+        <field name="name">Managed result registers for faculty</field>
+        <field name="model_id" ref="openeducat_exam.model_op_marksheet_register"/>
+        <field name="groups" eval="[(4, ref('openeducat_core.group_op_faculty'))]"/>
+        <field name="domain_force">[] if user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_core.group_op_back_office_admin') else [('ethionyx_managed', '=', True), '|', ('exam_session_id.batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id]), ('exam_session_id.exam_ids.responsible_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+</odoo>

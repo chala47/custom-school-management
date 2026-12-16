@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_school_report_cards" name="My School Report Cards">
+        <t t-call="portal.portal_layout">
+            <t t-set="title">Report Cards</t>
+            <div class="container">
+                <h3>Published Report Cards</h3>
+                <t t-if="cards">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead><tr><th>Student</th><th>Academic Year</th><th>Term</th><th>Grade</th><th>Section</th><th>Average</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="cards" t-as="card">
+                                    <td><a t-att-href="'/my/school/report-cards/%s' % card.id"><span t-field="card.student_id"/></a></td>
+                                    <td><span t-field="card.academic_year_id"/></td>
+                                    <td><span t-field="card.academic_term_id"/></td>
+                                    <td><span t-field="card.course_id"/></td>
+                                    <td><span t-field="card.batch_id"/></td>
+                                    <td><span t-field="card.term_average"/>%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <t t-call="portal.pager"/>
+                </t>
+                <p t-else="">No published report cards are available.</p>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_school_report_card" name="Published School Report Card">
+        <t t-call="portal.portal_layout">
+            <t t-set="title">Student Report Card</t>
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h3><span t-field="card.student_id"/> &amp;mdash; <span t-field="card.academic_term_id"/></h3>
+                    <a class="btn btn-primary" t-att-href="'/report/pdf/ethionyx_school_academic.report_term_report_card/%s' % card.id">Download PDF</a>
+                </div>
+                <p><strong>Academic Year:</strong> <span t-field="card.academic_year_id"/> &amp;middot; <strong>Grade:</strong> <span t-field="card.course_id"/> &amp;middot; <strong>Section:</strong> <span t-field="card.batch_id"/></p>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead><tr><th>Subject</th><th>Percentage</th><th>Grade</th><th>Pass</th><th>Grade Point</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="card.result_ids" t-as="result">
+                                <td><span t-field="result.subject_id"/></td>
+                                <td><span t-field="result.weighted_percentage"/>%</td>
+                                <td><span t-field="result.letter_grade"/></td>
+                                <td><span t-if="result.is_pass">Pass</span><span t-else="">Fail</span></td>
+                                <td><span t-field="result.grade_point"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="row">
+                    <p class="col-md-4"><strong>Term Average:</strong> <span t-field="card.term_average"/>%</p>
+                    <p class="col-md-4"><strong>Overall Result:</strong> <span t-if="card.overall_is_pass">Pass</span><span t-else="">Fail</span></p>
+                    <p class="col-md-4"><strong>Promotion Status:</strong> <span t-field="card.promotion_status"/></p>
+                </div>
+                <p><strong>Attendance:</strong> Present <span t-field="card.attendance_present"/> &amp;middot; Absent <span t-field="card.attendance_absent"/> &amp;middot; Late <span t-field="card.attendance_late"/></p>
+                <p t-if="card.teacher_comment"><strong>Teacher Comments:</strong> <span t-field="card.teacher_comment"/></p>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_school_report_card_home" inherit_id="portal.portal_my_home" priority="45">
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t t-if="request.env.user.has_group('base.group_portal')" t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/portal/static/src/img/portal-connection.svg'"/>
+                <t t-set="title">Report Cards</t>
+                <t t-set="text">View published student report cards</t>
+                <t t-set="url" t-value="'/my/school/report-cards'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+</odoo>

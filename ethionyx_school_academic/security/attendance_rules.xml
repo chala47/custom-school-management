@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- OpenEduCat grants attendance users a broad global line rule. These
+         global scopes ensure all section attendance goes only to the assigned
+         supervisor or school administrators. -->
+    <record id="rule_ethionyx_attendance_register_scope" model="ir.rule">
+        <field name="name">Attendance registers by section supervisor</field>
+        <field name="model_id" ref="openeducat_attendance.model_op_attendance_register"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[] if user.has_group('openeducat_core.group_op_back_office_admin') else [('batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+
+    <record id="rule_ethionyx_attendance_sheet_scope" model="ir.rule">
+        <field name="name">Attendance sheets by supervisor</field>
+        <field name="model_id" ref="openeducat_attendance.model_op_attendance_sheet"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[] if user.has_group('openeducat_core.group_op_back_office_admin') else [('batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+
+    <record id="rule_ethionyx_attendance_line_scope" model="ir.rule">
+        <field name="name">Attendance lines by supervisor</field>
+        <field name="model_id" ref="openeducat_attendance.model_op_attendance_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[] if user.has_group('openeducat_core.group_op_back_office_admin') else [('batch_id.supervisor_id.partner_id.user_ids', 'in', [user.id])]</field>
+    </record>
+</odoo>

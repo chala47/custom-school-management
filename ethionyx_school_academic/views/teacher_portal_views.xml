@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_teacher_portal_dashboard_form" model="ir.ui.view">
+        <field name="name">school.teacher.dashboard.form</field>
+        <field name="model">ethionyx.school.teacher.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Teacher Dashboard" create="0" edit="0" delete="0">
+                <sheet>
+                    <field name="name" invisible="1"/>
+                    <div class="oe_title"><h1>Teacher Dashboard</h1></div>
+                    <div class="row g-3">
+                        <div class="col-lg-3 col-md-6"><div class="card p-3"><strong>Assigned Classes</strong><span class="display-6"><field name="assigned_class_count"/></span></div></div>
+                        <div class="col-lg-3 col-md-6"><div class="card p-3"><strong>Unique Students</strong><span class="display-6"><field name="unique_student_count"/></span></div></div>
+                        <div class="col-lg-3 col-md-6"><div class="card p-3"><strong>Assigned Subjects</strong><span class="display-6"><field name="assigned_subject_count"/></span></div></div>
+                        <div class="col-lg-3 col-md-6"><div class="card p-3"><strong>Pending Mark Submissions</strong><span class="display-6"><field name="pending_mark_count"/></span></div></div>
+                    </div>
+                    <div class="mt-4">
+                        <button name="action_open_my_classes" type="object" string="Open My Classes" class="oe_highlight"/>
+                        <button name="action_open_my_timetable" type="object" string="Open My Timetable" class="oe_highlight ms-2"/>
+                    </div>
+                    <div class="mt-4">
+                        <h3>Today's Schedule</h3>
+                        <field name="today_session_ids" nolabel="1" readonly="1"
+                               context="{'form_view_ref': 'ethionyx_school_academic.view_teacher_portal_timetable_form'}">
+                            <list create="0" edit="0" delete="0">
+                                <field name="timing" string="Time"/>
+                                <field name="subject_id" string="Subject"/>
+                                <field name="course_id" string="Grade"/>
+                                <field name="batch_id" string="Section"/>
+                                <field name="classroom_id" string="Room"/>
+                                <field name="state" string="Status"/>
+                            </list>
+                        </field>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_teacher_portal_class_list" model="ir.ui.view">
+        <field name="name">school.teacher.class.list</field>
+        <field name="model">ethionyx.school.teacher.assignment</field>
+        <field name="arch" type="xml">
+            <list string="My Classes" create="0" edit="0" delete="0">
+                <field name="academic_year_id" string="Academic Year"/>
+                <field name="course_id" string="Grade"/>
+                <field name="batch_id" string="Section"/>
+                <field name="subject_id" string="Subject"/>
+                <field name="student_count" string="Enrolled Students"/>
+                <field name="assignment_status" string="Assignment Status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_teacher_portal_class_form" model="ir.ui.view">
+        <field name="name">school.teacher.class.form</field>
+        <field name="model">ethionyx.school.teacher.assignment</field>
+        <field name="arch" type="xml">
+            <form string="Class Details" create="0" edit="0" delete="0">
+                <header>
+                    <field name="assignment_status" widget="statusbar" statusbar_visible="active,inactive"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="subject_id" readonly="1"/></h1></div>
+                    <group>
+                        <group string="Class">
+                            <field name="academic_year_id" string="Academic Year" readonly="1"/>
+                            <field name="course_id" string="Grade" readonly="1"/>
+                            <field name="batch_id" string="Section" readonly="1"/>
+                            <field name="subject_id" string="Subject" readonly="1"/>
+                        </group>
+                        <group string="Teachers">
+                            <field name="faculty_id" string="Teacher" readonly="1"/>
+                            <field name="supervisor_id" string="Section Supervisor" readonly="1"/>
+                            <field name="student_count" string="Enrolled Students" readonly="1"/>
+                        </group>
+                    </group>
+                    <separator string="Currently Enrolled Students"/>
+                    <field name="student_enrollment_ids" nolabel="1" readonly="1" context="{'form_view_ref': 'ethionyx_school_academic.view_teacher_portal_student_form'}">
+                        <list create="0" edit="0" delete="0">
+                            <field name="student_id" string="Student" options="{'no_open': True}"/>
+                            <field name="ethionyx_admission_number" string="Student Number"/>
+                            <field name="roll_number" string="Roll Number"/>
+                            <field name="state" string="Enrollment Status"/>
+                            <button name="action_open_teacher_student" type="object" string="View Student" icon="fa-external-link"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_teacher_portal_class_search" model="ir.ui.view">
+        <field name="name">school.teacher.class.search</field>
+        <field name="model">ethionyx.school.teacher.assignment</field>
+        <field name="arch" type="xml">
+            <search string="Search My Classes">
+                <field name="academic_year_id"/><field name="course_id"/><field name="batch_id"/><field name="subject_id"/>
+                <filter name="active" string="Active" domain="[('active', '=', True)]"/>
+                <filter name="inactive" string="Inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_year" string="Academic Year" context="{'group_by': 'academic_year_id'}"/>
+                    <filter name="group_grade" string="Grade" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_section" string="Section" context="{'group_by': 'batch_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_teacher_portal_student_form" model="ir.ui.view">
+        <field name="name">op.student.teacher.readonly.form</field>
+        <field name="model">op.student</field>
+        <field name="arch" type="xml">
+            <form string="Student Details" create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group string="Student">
+                            <field name="gr_no" string="Admission Number" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Current Enrollments">
+                            <field name="course_detail_ids" readonly="1" nolabel="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="academic_years_id" string="Academic Year"/>
+                                    <field name="course_id" string="Grade"/>
+                                    <field name="batch_id" string="Section"/>
+                                    <field name="roll_number" string="Roll Number"/>
+                                    <field name="state" string="Status"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Academic Performance">
+                            <field name="teacher_term_result_ids" readonly="1" nolabel="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="academic_year_id" string="Academic Year"/>
+                                    <field name="academic_term_id" string="Term"/>
+                                    <field name="subject_id"/>
+                                    <field name="total_marks_obtained" string="Marks"/>
+                                    <field name="total_maximum_marks" string="Maximum"/>
+                                    <field name="weighted_percentage" string="Percentage"/>
+                                    <field name="letter_grade" string="Grade"/>
+                                    <field name="is_pass" string="Pass"/>
+                                    <field name="state" string="Result Status"/>
+                                </list>
+                            </field>
+                            <div class="text-muted">Only results visible under your assigned classes and subjects are shown.</div>
+                        </page>
+                        <page string="Parent / Guardian">
+                            <field name="teacher_guardian_contacts" readonly="1" nolabel="1" placeholder="No linked parent or guardian contact is available."/>
+                            <div class="text-muted">Displays active parent/guardian contacts linked to this student.</div>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_teacher_portal_student_list" model="ir.ui.view">
+        <field name="name">op.student.teacher.portal.list</field>
+        <field name="model">op.student</field>
+        <field name="arch" type="xml">
+            <list string="My Students" create="0" edit="0" delete="0">
+                <field name="name" string="Student"/>
+                <field name="gr_no" string="Admission Number"/>
+                <field name="teacher_class_summary" string="Assigned Grade / Section"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_teacher_portal_student_search" model="ir.ui.view">
+        <field name="name">op.student.teacher.portal.search</field>
+        <field name="model">op.student</field>
+        <field name="arch" type="xml">
+            <search string="Search My Students">
+                <field name="name"/><field name="gr_no"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_teacher_portal_timetable_list" model="ir.ui.view">
+        <field name="name">op.session.teacher.portal.list</field>
+        <field name="model">op.session</field>
+        <field name="arch" type="xml">
+            <list string="My Timetable" create="0" edit="0" delete="0">
+                <field name="start_datetime" string="Date"/>
+                <field name="timing" string="Time"/>
+                <field name="subject_id" string="Subject"/>
+                <field name="course_id" string="Grade"/>
+                <field name="batch_id" string="Section"/>
+                <field name="classroom_id" string="Room"/>
+                <field name="state" string="Status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_teacher_portal_timetable_calendar" model="ir.ui.view">
+        <field name="name">op.session.teacher.portal.calendar</field>
+        <field name="model">op.session</field>
+        <field name="arch" type="xml">
+            <calendar string="My Timetable" date_start="start_datetime" date_stop="end_datetime"
+                      color="subject_id" event_open_popup="true" create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="timing"/>
+                <field name="subject_id"/>
+                <field name="course_id"/>
+                <field name="batch_id"/>
+                <field name="classroom_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_teacher_portal_timetable_form" model="ir.ui.view">
+        <field name="name">op.session.teacher.portal.form</field>
+        <field name="model">op.session</field>
+        <field name="arch" type="xml">
+            <form string="Timetable Entry" create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="subject_id" readonly="1"/></h1></div>
+                    <group>
+                        <group string="Class">
+                            <field name="start_datetime" string="Date" readonly="1"/>
+                            <field name="timing" string="Time" readonly="1"/>
+                            <field name="end_datetime" string="End Time" readonly="1"/>
+                            <field name="course_id" string="Grade" readonly="1"/>
+                            <field name="batch_id" string="Section" readonly="1"/>
+                        </group>
+                        <group string="Location and Status">
+                            <field name="classroom_id" string="Room" readonly="1"/>
+                            <field name="state" string="Status" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_teacher_portal_classes" model="ir.actions.act_window">
+        <field name="name">My Classes</field>
+        <field name="res_model">ethionyx.school.teacher.assignment</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_teacher_portal_class_list"/>
+        <field name="search_view_id" ref="view_teacher_portal_class_search"/>
+    </record>
+    <record id="action_teacher_portal_students" model="ir.actions.act_window">
+        <field name="name">My Students</field>
+        <field name="res_model">op.student</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_teacher_portal_student_list"/>
+        <field name="search_view_id" ref="view_teacher_portal_student_search"/>
+        <field name="domain">[('active', '=', True)]</field>
+    </record>
+    <record id="action_teacher_portal_timetable" model="ir.actions.act_window">
+        <field name="name">My Timetable</field>
+        <field name="res_model">op.session</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="view_id" ref="view_teacher_portal_timetable_calendar"/>
+        <field name="domain">[('faculty_id.partner_id.user_ids', 'in', [uid])]</field>
+    </record>
+    <record id="action_teacher_portal_timetable_calendar_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/><field name="view_mode">calendar</field>
+        <field name="view_id" ref="view_teacher_portal_timetable_calendar"/>
+        <field name="act_window_id" ref="action_teacher_portal_timetable"/>
+    </record>
+    <record id="action_teacher_portal_timetable_list_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/><field name="view_mode">list</field>
+        <field name="view_id" ref="view_teacher_portal_timetable_list"/>
+        <field name="act_window_id" ref="action_teacher_portal_timetable"/>
+    </record>
+    <record id="action_teacher_portal_timetable_form_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/><field name="view_mode">form</field>
+        <field name="view_id" ref="view_teacher_portal_timetable_form"/>
+        <field name="act_window_id" ref="action_teacher_portal_timetable"/>
+    </record>
+    <record id="action_teacher_portal_students_list_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/><field name="view_mode">list</field>
+        <field name="view_id" ref="view_teacher_portal_student_list"/>
+        <field name="act_window_id" ref="action_teacher_portal_students"/>
+    </record>
+    <record id="action_teacher_portal_students_form_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/><field name="view_mode">form</field>
+        <field name="view_id" ref="view_teacher_portal_student_form"/>
+        <field name="act_window_id" ref="action_teacher_portal_students"/>
+    </record>
+    <record id="action_teacher_portal_classes_list_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/><field name="view_mode">list</field>
+        <field name="view_id" ref="view_teacher_portal_class_list"/>
+        <field name="act_window_id" ref="action_teacher_portal_classes"/>
+    </record>
+    <record id="action_teacher_portal_classes_form_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/><field name="view_mode">form</field>
+        <field name="view_id" ref="view_teacher_portal_class_form"/>
+        <field name="act_window_id" ref="action_teacher_portal_classes"/>
+    </record>
+
+    <record id="action_teacher_portal_dashboard" model="ir.actions.server">
+        <field name="name">Teacher Dashboard</field>
+        <field name="model_id" ref="model_ethionyx_school_teacher_dashboard"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_dashboard()</field>
+    </record>
+
+    <menuitem id="menu_teacher_portal_root" name="Teacher Portal"
+              parent="ethionyx_school_academic.menu_ethionyx_school_root" sequence="15"
+              groups="openeducat_core.group_op_faculty,openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin,openeducat_timetable.group_op_timetable_manager"/>
+    <menuitem id="menu_teacher_portal_dashboard" name="Dashboard" parent="menu_teacher_portal_root"
+              action="action_teacher_portal_dashboard" sequence="10"
+              groups="openeducat_core.group_op_faculty,openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin"/>
+    <menuitem id="menu_teacher_portal_classes" name="My Classes" parent="menu_teacher_portal_root"
+              action="action_teacher_portal_classes" sequence="20"
+              groups="openeducat_core.group_op_faculty,openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin"/>
+    <menuitem id="menu_teacher_portal_students" name="My Students" parent="menu_teacher_portal_root"
+              action="action_teacher_portal_students" sequence="30"
+              groups="openeducat_core.group_op_faculty,openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin"/>
+    <menuitem id="menu_teacher_portal_timetable" name="My Timetable" parent="menu_teacher_portal_root"
+              action="action_teacher_portal_timetable" sequence="40"
+              groups="openeducat_core.group_op_faculty,openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin,openeducat_timetable.group_op_timetable_manager"/>
+</odoo>

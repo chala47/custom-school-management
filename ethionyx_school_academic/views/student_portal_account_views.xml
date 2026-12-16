@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ethionyx_student_portal_account_wizard" model="ir.ui.view">
+        <field name="name">ethionyx.student.portal.account.wizard.form</field>
+        <field name="model">ethionyx.school.student.portal.account.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Student Portal Account">
+                <group>
+                    <group>
+                        <field name="student_id"/>
+                        <field name="operation"/>
+                        <field name="portal_account_status"/>
+                    </group>
+                    <group>
+                        <field name="login_username"
+                               invisible="operation == 'reset_password'"
+                               required="operation == 'create' or operation == 'change_login'"/>
+                        <field name="password" widget="password"
+                               invisible="operation == 'change_login'"
+                               required="operation == 'create' or operation == 'reset_password'"/>
+                        <field name="password_confirmation" widget="password"
+                               invisible="operation == 'change_login'"
+                               required="operation == 'create' or operation == 'reset_password'"/>
+                        <field name="processed" invisible="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply"
+                            class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ethionyx_student_portal_account_wizard" model="ir.actions.act_window">
+        <field name="name">Student Portal Account</field>
+        <field name="res_model">ethionyx.school.student.portal.account.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_ethionyx_student_portal_account_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_op_student_form_portal_account" model="ir.ui.view">
+        <field name="name">op.student.form.portal.account</field>
+        <field name="model">op.student</field>
+        <field name="inherit_id" ref="openeducat_core.view_op_student_form"/>
+        <field name="arch" type="xml">
+            <field name="user_id" position="after">
+                <field name="ethionyx_portal_account_status" readonly="1"
+                       groups="openeducat_core.group_op_back_office_admin,base.group_system"/>
+                <button name="action_ethionyx_create_portal_account" type="object"
+                        string="Create Portal Account" class="btn-secondary"
+                        groups="openeducat_core.group_op_back_office_admin,base.group_system"
+                        invisible="user_id"/>
+                <button name="action_ethionyx_change_portal_login" type="object"
+                        string="Change Login Username" class="btn-secondary"
+                        groups="openeducat_core.group_op_back_office_admin,base.group_system"
+                        invisible="not user_id"/>
+                <button name="action_ethionyx_reset_portal_password" type="object"
+                        string="Reset Password" class="btn-secondary"
+                        groups="openeducat_core.group_op_back_office_admin,base.group_system"
+                        invisible="not user_id"/>
+                <button name="action_ethionyx_disable_portal_account" type="object"
+                        string="Disable Portal Account" class="btn-secondary"
+                        groups="openeducat_core.group_op_back_office_admin,base.group_system"
+                        invisible="ethionyx_portal_account_status != 'active'"/>
+                <button name="action_ethionyx_reactivate_portal_account" type="object"
+                        string="Reactivate Portal Account" class="btn-secondary"
+                        groups="openeducat_core.group_op_back_office_admin,base.group_system"
+                        invisible="ethionyx_portal_account_status != 'disabled'"/>
+            </field>
+        </field>
+    </record>
+</odoo>

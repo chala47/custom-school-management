@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Global read scope ANDs with OpenEduCat's timetable-user rules, so a
+         teacher who belongs to multiple groups still sees only own sessions. -->
+    <record id="teacher_portal_op_session_own_read_scope" model="ir.rule">
+        <field name="name">Teachers read only their own timetable sessions</field>
+        <field name="model_id" ref="openeducat_timetable.model_op_session"/>
+        <field name="domain_force">[] if user.has_group('openeducat_core.group_op_back_office_admin') or user.has_group('openeducat_exam.group_op_exam_admin') or user.has_group('openeducat_timetable.group_op_timetable_manager') else ([('faculty_id.partner_id.user_ids', 'in', [user.id])] if user.has_group('openeducat_core.group_op_faculty') else [(1, '=', 1)])</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

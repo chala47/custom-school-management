@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="sequence_ethionyx_attendance_register" model="ir.sequence">
+        <field name="name">Daily Attendance Register</field>
+        <field name="code">ethionyx.attendance.register</field>
+        <field name="prefix">EYA-</field>
+        <field name="padding">10</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

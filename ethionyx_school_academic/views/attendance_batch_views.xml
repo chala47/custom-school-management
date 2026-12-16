@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_op_batch_form_take_ethionyx_attendance" model="ir.ui.view">
+        <field name="name">op.batch.form.take.ethionyx.attendance</field>
+        <field name="model">op.batch</field>
+        <field name="inherit_id" ref="openeducat_core.view_op_batch_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_ethionyx_take_attendance" type="object"
+                        string="Take Daily Attendance" class="oe_highlight"
+                        groups="openeducat_core.group_op_faculty"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

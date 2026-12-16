@@ -1,0 +1,131 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Grade: OpenEduCat Course -->
+    <record id="action_ethionyx_grades" model="ir.actions.act_window">
+        <field name="name">Grades</field>
+        <field name="res_model">op.course</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Section: OpenEduCat Batch -->
+    <record id="action_ethionyx_sections" model="ir.actions.act_window">
+        <field name="name">Sections</field>
+        <field name="res_model">op.batch</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Subjects: OpenEduCat Subject -->
+    <record id="action_ethionyx_subjects" model="ir.actions.act_window">
+        <field name="name">Subjects</field>
+        <field name="res_model">op.subject</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Teacher Assignment List -->
+    <record id="view_ethionyx_teacher_assignment_list" model="ir.ui.view">
+        <field name="name">ethionyx.teacher.assignment.list</field>
+        <field name="model">ethionyx.school.teacher.assignment</field>
+        <field name="arch" type="xml">
+            <list string="Teacher Assignments">
+                <field name="academic_year_id"/>
+                <field name="course_id"/>
+                <field name="batch_id"/>
+                <field name="allowed_subject_ids" invisible="1"/>
+                <field name="subject_id"/>
+                <field name="faculty_id"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Teacher Assignment Form -->
+    <record id="view_ethionyx_teacher_assignment_form" model="ir.ui.view">
+        <field name="name">ethionyx.teacher.assignment.form</field>
+        <field name="model">ethionyx.school.teacher.assignment</field>
+        <field name="arch" type="xml">
+            <form string="Teacher Assignment">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Academic Information">
+                            <field name="academic_year_id"/>
+                            <field name="course_id"/>
+                            <field name="batch_id"
+                                   domain="[('course_id', '=', course_id)]"/>
+                        </group>
+
+                        <group string="Teaching Assignment">
+                            <field name="allowed_subject_ids" invisible="1"/>
+                            <field name="subject_id"
+                                   domain="[('id', 'in', allowed_subject_ids)]"/>
+                            <field name="faculty_id"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Teacher Assignment Action -->
+    <record id="action_ethionyx_teacher_assignments"
+            model="ir.actions.act_window">
+        <field name="name">Teacher Assignments</field>
+        <field name="res_model">ethionyx.school.teacher.assignment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Main Menu -->
+    <menuitem id="menu_ethionyx_school_root"
+              name="School Management"
+              sequence="5"
+              groups="base.group_user"/>
+
+    <!-- Clear any action left on this menu by an earlier module version. -->
+    <record id="menu_ethionyx_school_root" model="ir.ui.menu">
+        <field name="action" eval="False"/>
+    </record>
+
+    <menuitem id="menu_ethionyx_students"
+              name="Students"
+              parent="menu_ethionyx_school_root"
+              sequence="60"
+              groups="openeducat_core.group_op_back_office_admin"/>
+
+    <menuitem id="menu_ethionyx_academic"
+              name="Academic Setup"
+              parent="menu_ethionyx_school_root"
+              sequence="30"
+              groups="openeducat_core.group_op_back_office_admin,openeducat_exam.group_op_exam_admin"/>
+
+    <menuitem id="menu_ethionyx_grades"
+              name="Grades"
+              parent="menu_ethionyx_academic"
+              action="action_ethionyx_grades"
+              sequence="10"/>
+
+    <menuitem id="menu_ethionyx_sections"
+              name="Sections"
+              parent="menu_ethionyx_academic"
+              action="action_ethionyx_sections"
+              sequence="20"/>
+
+    <menuitem id="menu_ethionyx_subjects"
+              name="Subjects"
+              parent="menu_ethionyx_academic"
+              action="action_ethionyx_subjects"
+              sequence="30"/>
+
+    <menuitem id="menu_ethionyx_teacher_assignments"
+              name="Teacher Assignments"
+              parent="menu_ethionyx_academic"
+              action="action_ethionyx_teacher_assignments"
+              sequence="40"/>
+
+</odoo>
